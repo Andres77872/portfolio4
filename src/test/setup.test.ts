@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 describe('test setup', () => {
   it('blocks network requests', async () => {
-    await expect(fetch('https://llm.arz.ai/v1/completions', { method: 'POST' })).rejects.toThrow(
-      'Unexpected network request in tests: https://llm.arz.ai/v1/completions',
+    await expect(fetch('https://llm.arz.ai/v1/chat/completions', { method: 'POST' })).rejects.toThrow(
+      'Unexpected network request in tests: https://llm.arz.ai/v1/chat/completions',
     );
   });
 

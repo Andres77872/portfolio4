@@ -48,7 +48,7 @@ describe('streamChatCompletion', () => {
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://llm.arz.ai/v1/completions',
+      'https://llm.arz.ai/v1/chat/completions',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({
