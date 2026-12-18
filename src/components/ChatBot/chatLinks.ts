@@ -7,6 +7,7 @@ import {
 } from '@/components/Projects/catalog';
 import { getProjectHref } from '@/components/Projects/projectLink';
 import type { CatalogProject, ProjectCategoryId } from '@/components/Projects/types';
+import { EXPERIMENT_PARAM, experiments, type Experiment } from '@/components/experiments';
 import { SITE_REPO_URL, profile } from '@/data/profile';
 
 export type SiteSectionId = 'projects' | 'playground' | 'about' | 'contact';
@@ -21,7 +22,7 @@ export const SITE_SECTIONS: Record<SiteSectionId, string> = {
 export type ChatLinkTarget =
   | { kind: 'project'; href: string; project: CatalogProject }
   | { kind: 'filter'; href: string; category: ProjectCategoryId | null; stack: string[] }
-  | { kind: 'section'; href: string; id: SiteSectionId }
+  | { kind: 'section'; href: string; id: SiteSectionId; experiment?: Pick<Experiment, 'id' | 'name'> }
   | { kind: 'external'; href: string; host: string }
   | { kind: 'mailto'; href: string }
   | { kind: 'text' };
@@ -103,6 +104,13 @@ const classifySameSite = (url: URL): ChatLinkTarget => {
     hash = decodeURIComponent(url.hash.slice(1));
   } catch {
     return TEXT;
+  }
+  const experimentId = params.get(EXPERIMENT_PARAM);
+  if (experimentId !== null && (!hash || hash === 'playground')) {
+    const experiment = experiments.find((item) => item.id === experimentId);
+    if (!experiment) return TEXT;
+    const { id, name } = experiment;
+    return { kind: 'section', id: 'playground', href: `?experiment=${id}#playground`, experiment: { id, name } };
   }
   return isSiteSection(hash) ? { kind: 'section', href: `#${hash}`, id: hash } : TEXT;
 };

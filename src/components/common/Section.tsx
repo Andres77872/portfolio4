@@ -35,7 +35,7 @@ export default function Section({
           <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 max-md:mb-8">
             <div className="max-w-2xl">
               {eyebrow && (
-                <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-primary">
+                <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-indigo-600 dark:text-primary">
                   {eyebrow}
                 </p>
               )}

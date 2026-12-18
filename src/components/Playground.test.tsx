@@ -6,6 +6,7 @@ import Playground from './Playground';
 // The panel's real games draw on canvases and start loops; stand-ins keep this test
 // about the shell: tabs, URL state and lazy mounting.
 vi.mock('@/games/perceptron/Perceptron', () => ({ default: () => <p>Perceptron game</p> }));
+vi.mock('@/games/pcnn/PcnnLab', () => ({ default: () => <p>Pulse network</p> }));
 vi.mock('@/games/game-of-life/GameOfLife', () => ({ default: () => <p>Life game</p> }));
 vi.mock('@/games/neural-nexus/NeuralNexus', () => ({ default: () => <p>Nexus game</p> }));
 vi.mock('@/games/matrix-rpg/MatrixRPG', () => ({ default: () => <p>Matrix game</p> }));
@@ -15,15 +16,23 @@ afterEach(() => {
 });
 
 describe('Playground', () => {
-  it('lists the four experiments and mounts the default one', async () => {
+  it('lists all five experiments and mounts the default one', async () => {
     render(<Playground />);
 
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
     expect(screen.getByRole('tab', { name: 'Perceptron on MNIST' })).toHaveAccessibleDescription(
       'A neural network learning to read, live',
     );
     expect(await screen.findByText('Perceptron game')).toBeInTheDocument();
+  });
+
+  it('deep-links to the PCNN lab without loading MNIST', async () => {
+    window.history.replaceState(null, '', '/?experiment=pcnn#playground');
+    render(<Playground />);
+    expect(await screen.findByText('Pulse network')).toBeInTheDocument();
+    expect(screen.getByRole('tabpanel', { name: 'PCNN lab' })).toBeInTheDocument();
+    expect(screen.queryByText('Perceptron game')).not.toBeInTheDocument();
   });
 
   it('opens the experiment named in ?experiment= and writes the choice back to the URL', async () => {
@@ -55,6 +64,10 @@ describe('Playground', () => {
 
     act(() => first.focus());
     fireEvent.keyDown(first, { key: 'ArrowDown' });
+    expect(screen.getByRole('tab', { name: 'PCNN lab' })).toHaveFocus();
+    expect(window.location.search).toBe('?experiment=pcnn');
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
     expect(screen.getByRole('tab', { name: 'Game of Life' })).toHaveFocus();
     expect(screen.getByRole('tab', { name: 'Game of Life' })).toHaveAttribute('aria-selected', 'true');
 

@@ -30,6 +30,7 @@ describe('ChatLink', () => {
     page = document.createElement('main');
     page.innerHTML = [
       '<section id="projects"><h2 id="projects-heading">Work</h2></section>',
+      '<section id="playground"><h2 id="playground-heading">Playground</h2></section>',
       '<section id="about"><h2 id="about-heading">About</h2><div id="contact">Contact</div></section>',
     ].join('');
     document.body.append(page);
@@ -112,6 +113,17 @@ describe('ChatLink', () => {
     expect(nav.announce).toHaveBeenCalledWith('Moved to About.');
   });
 
+  it('opens the named experiment without losing the active project filters', () => {
+    window.history.replaceState(null, '', '/?stack=GO');
+    const nav = renderLink('https://arizmendi.io/?experiment=pcnn#playground');
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', '?experiment=pcnn#playground');
+    fireEvent.click(link);
+    expect(window.location.search).toBe('?stack=GO&experiment=pcnn');
+    expect(scrollIntoView.mock.contexts).toContain(document.getElementById('playground'));
+    expect(nav.announce).toHaveBeenCalledWith('Moved to PCNN lab.');
+  });
+
   it('in the sheet, a section link hides the chat and focuses the section', async () => {
     const nav = renderLink('#contact', 'sheet');
     fireEvent.click(screen.getByRole('link'));
@@ -138,6 +150,7 @@ describe('ChatLink', () => {
     ['an unknown origin', 'https://evil.example/'],
     ['an unknown project', '?project=nope'],
     ['an unknown section', '#nope'],
+    ['an unknown experiment', '?experiment=unknown#playground'],
     ['a script URL', 'javascript:alert(1)'],
     ['a data URL', 'data:text/html,x'],
     ['an unpublished mailto', 'mailto:x@y.z'],

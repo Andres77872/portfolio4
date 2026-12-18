@@ -75,6 +75,26 @@ describe('Perceptron demo', () => {
     expect(screen.getByText(/1 seen · 1 updates/)).toBeInTheDocument();
   });
 
+  it('pauses training and compares the same held-out digits under three distortions', async () => {
+    serveDataset();
+    await renderDemo();
+    fireEvent.click(screen.getByRole('button', { name: 'Load MNIST & train' }));
+    await screen.findByRole('button', { name: 'Pause' }, { timeout: 5000 });
+    fireEvent.click(screen.getByRole('button', { name: 'Stress test' }));
+    const dialog = screen.getByRole('dialog', { name: 'Stress test on MNIST' });
+    expect(dialog).toHaveTextContent('2,000 test digits');
+    expect(screen.getByRole('slider', { name: 'Shift right' })).toHaveValue('3');
+    fireEvent.click(screen.getByRole('button', { name: 'Next test digit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Noise' }));
+    fireEvent.change(screen.getByRole('slider', { name: 'Pixel inversion probability' }), { target: { value: '0' } });
+    expect(dialog).toHaveTextContent('0 of 2,000 predictions changed.');
+    expect(screen.getByRole('button', { name: 'Next changed guess' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Occlude' }));
+    expect(screen.getByRole('slider', { name: 'Width of hidden strip' })).toHaveValue('6');
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Train' })).toBeEnabled();
+  });
+
   it('explains a failed download and retries', async () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', fetchMock);

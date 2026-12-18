@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { classifyHref } from '@/components/ChatBot/chatLinks';
+import { experiments } from '@/components/experiments';
 import {
   PROJECT_CATEGORIES,
   catalog,
@@ -92,6 +93,14 @@ describe('public/llms.txt', () => {
     expect(preamble).toMatch(/^Last reviewed: \d{4}-\d{2}-\d{2}\./m);
     expect(preamble.length).toBeLessThanOrEqual(MAX_PREAMBLE_CHARS);
     for (const item of projectItems) expect(item.notes.length, item.title).toBeLessThanOrEqual(MAX_PROJECT_ITEM_CHARS);
+  });
+
+  it('links each Playground entry to its own experiment in the assistant', () => {
+    const items = itemsOf('Playground');
+    expect(items.map((item) => item.title)).toEqual(experiments.map((item) => item.name));
+    for (const { title, url } of items) {
+      expect(classifyHref(url, SITE)).toMatchObject({ kind: 'section', id: 'playground', experiment: { name: title } });
+    }
   });
 
   it('lists every project once, under its category, with rank, date and license', () => {

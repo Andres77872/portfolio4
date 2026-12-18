@@ -443,10 +443,10 @@
   },
   {
     "title": "Portfolio",
-    "tagline": "This site: a project catalog, an AI assistant that knows every project, and four interactive experiments.",
+    "tagline": "Explore the project catalog, ask the portfolio assistant or try five interactive experiments.",
     "category": "games-interactive",
-    "description": "Personal portfolio built with React, TypeScript and Vite. It lists every project with filters and shareable links, includes a streaming AI assistant grounded in the project data, and a playground of four canvas experiments, including an LLM-driven terminal game.",
-    "descriptionMD": "**Portfolio: Interactive Developer Showcase**\n\nThe site you are on. All project content comes from one JSON file, which also drives the intro stats, featured cards and the assistant's prompt.\n\n**Key Features:**\n*   **Project Catalog:** Featured cards plus a full index filterable by category, technology or text, with detail modals and shareable `?project=` links.\n*   **Portfolio Assistant:** A floating chatbot that streams answers from an LLM agent, grounded in the project data, and links to projects and page sections.\n*   **Matrix RPG:** A CRT-style terminal drawn on Canvas with a virtual filesystem, scripted commands and an LLM-driven NPC that is told what you have discovered.\n*   **Playground Experiments:** A perceptron that trains on real MNIST digits in the browser, Conway's Game of Life with other life-like rules, and the Neural Nexus physics toy.\n\n**Technology Stack:**\n*   **Frontend:** **React 18**, **TypeScript**, **Vite**, **Tailwind CSS 4**, Radix UI and react-markdown.\n*   **AI:** Streaming OpenAI-compatible chat completions (SSE), with separate agents for the assistant and the game.\n*   **Graphics:** HTML5 **Canvas 2D** for the terminal and every experiment.\n*   **Testing:** Vitest and Testing Library.",
+    "description": "Personal portfolio built with React, TypeScript and Vite. It lists every project with filters and shareable links, includes a streaming AI assistant grounded in the project data, and a playground with a pulse-coupled neural network (PCNN) lab and an LLM-driven terminal game.",
+    "descriptionMD": "**Portfolio: Interactive Developer Showcase**\n\nThe site you are on. All project content comes from one JSON file, which also drives the intro stats, featured cards and the assistant's prompt.\n\n**Key Features:**\n*   **Project Catalog:** Featured cards plus a full index filterable by category, technology or text, with detail modals and shareable `?project=` links.\n*   **Portfolio Assistant:** A floating chatbot that streams answers from an LLM agent, grounded in the project data, and links to projects and page sections.\n*   **Matrix RPG:** A CRT-style terminal drawn on Canvas with a virtual filesystem, scripted commands and an LLM-driven NPC that is told what you have discovered.\n*   **Playground Experiments:** Train and stress-test a perceptron on MNIST digits. The PCNN lab lets you inspect pulses in three sample images or your own and compare how neurons fire with and without coupling. You can also explore Conway's Game of Life and the Neural Nexus physics toy.\n\n**Technology Stack:**\n*   **Frontend:** **React 18**, **TypeScript**, **Vite**, **Tailwind CSS 4**, Radix UI and react-markdown.\n*   **AI:** Streaming OpenAI-compatible chat completions (SSE), with separate agents for the assistant and the game.\n*   **Graphics:** HTML5 **Canvas 2D** for the terminal and every experiment.\n*   **Testing:** Vitest and Testing Library.",
     "url": "https://arizmendi.io/",
     "image": "https://img.arz.ai/_lOApj6h",
     "repoUrl": "https://github.com/Andres77872/portfolio4",
@@ -458,7 +458,8 @@
       "CHATBOT",
       "CANVAS",
       "RPG",
-      "MNIST"
+      "MNIST",
+      "PCNN"
     ],
     "status": "production",
     "license": "",

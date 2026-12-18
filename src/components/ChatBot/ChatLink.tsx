@@ -4,6 +4,7 @@ import { ArrowUpRight, ListFilter } from 'lucide-react';
 import { catalog, filterProjects, getCategoryLabel } from '@/components/Projects/catalog';
 import { handleProjectLinkClick, openProjectModal, showWork } from '@/components/Projects/projectLink';
 import type { ProjectCategoryId } from '@/components/Projects/types';
+import { selectExperiment } from '@/components/experiments';
 import { scrollToSection } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 
@@ -69,10 +70,13 @@ export default function ChatLink({ href, children }: { href?: string; children?:
     }
 
     case 'section': {
-      const { id } = target;
+      const { id, experiment } = target;
       const onClick = (event: MouseEvent<HTMLAnchorElement>) =>
         handleProjectLinkClick(event, () =>
-          navigateFromChat(nav, id, () => scrollToSection(id), `Moved to ${SITE_SECTIONS[id]}.`),
+          navigateFromChat(nav, id, () => {
+            if (experiment) selectExperiment(experiment.id);
+            scrollToSection(id);
+          }, `Moved to ${experiment?.name ?? SITE_SECTIONS[id]}.`),
         );
       return (
         <a href={target.href} onClick={onClick} className={linkClasses}>

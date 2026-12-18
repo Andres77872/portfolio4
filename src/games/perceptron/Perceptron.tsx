@@ -15,11 +15,13 @@ import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import SegmentedControl, { type SegmentedOption } from '../shared/SegmentedControl';
+import { SPEEDS, speedOptions, type SpeedId } from '../shared/speeds';
 import AccuracyChart from './AccuracyChart';
 import DigitCanvas from './DigitCanvas';
 import DrawPad, { type DrawPadHandle } from './DrawPad';
 import PerceptronInfo from './PerceptronInfo';
 import ScoreBars from './ScoreBars';
+import StressTest from './StressTest';
 import {
   DATASET_MANIFEST,
   DatasetError,
@@ -35,17 +37,9 @@ import { WEIGHT_PALETTES, paintWeights } from './render';
 import { MAX_EPOCHS, RECENT_WINDOW, Trainer, type EvaluationResult, type HistoryPoint, type SampleView } from './trainer';
 
 type Phase = 'intro' | 'loading' | 'ready' | 'error';
-type SpeedId = 'slow' | 'normal' | 'fast' | 'max';
 type View = 'sample' | 'draw' | 'errors';
 
-const SPEEDS: Record<SpeedId, number> = { slow: 3, normal: 30, fast: 300, max: Number.POSITIVE_INFINITY };
-
-const SPEED_OPTIONS: SegmentedOption<SpeedId>[] = [
-  { value: 'slow', label: '3/s', title: '3 samples per second: watch every single update' },
-  { value: 'normal', label: '30/s', title: '30 samples per second' },
-  { value: 'fast', label: '300/s', title: '300 samples per second: one epoch in about 30 seconds' },
-  { value: 'max', label: 'Max', title: 'As fast as your device allows' },
-];
+const SPEED_OPTIONS = speedOptions('samples');
 
 const RULE_OPTIONS: SegmentedOption<LearningRule>[] = [
   { value: 'perceptron', label: 'Perceptron', title: 'Rosenblatt rule: update only on mistakes' },
@@ -413,14 +407,15 @@ export default function Perceptron({ className }: PerceptronProps) {
       )}
     >
       {/* Header: identity, learning rule, explanation */}
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
-        <BrainCircuit aria-hidden="true" className="size-4 shrink-0 text-primary" />
-        <h3 className="text-sm font-semibold">Perceptron</h3>
-        <span className="hidden font-mono text-[10px] uppercase tracking-wide text-muted-foreground @md:inline">
+      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 @max-xs:px-1.5">
+        <BrainCircuit aria-hidden="true" className={cn('size-4 shrink-0 text-primary', ready && '@max-[325px]:hidden')} />
+        <h3 className={cn('text-sm font-semibold', ready ? '@max-md:sr-only' : '@max-[325px]:sr-only')}>Perceptron</h3>
+        <span className="hidden font-mono text-[10px] uppercase tracking-wide text-muted-foreground @min-[550px]:inline">
           MNIST · 784 → 10
         </span>
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex items-center gap-1.5 @max-xs:gap-1">
           <SegmentedControl label="Learning rule" options={RULE_OPTIONS} value={rule} onChange={changeRule} disabled={!ready} />
+          {ready && trainerRef.current && <StressTest trainer={trainerRef.current} onOpen={() => setRunningState(false)} />}
           <Button
             ref={infoButtonRef}
             variant="ghost"
@@ -487,7 +482,7 @@ export default function Perceptron({ className }: PerceptronProps) {
                 className={cn(
                   'h-6 rounded-md px-2 text-[11px] font-medium transition-colors duration-150',
                   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-                  view === item.id ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:text-foreground',
+                  view === item.id ? 'bg-primary/12 text-indigo-600 dark:text-indigo-300' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.label}
@@ -630,7 +625,7 @@ export default function Perceptron({ className }: PerceptronProps) {
 
       {/* Controls */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-3 py-2">
-        <Button size="sm" onClick={toggleRun} disabled={phase === 'loading' || hud?.finished} className="w-[88px]">
+        <Button size="sm" onClick={toggleRun} disabled={phase === 'loading' || hud?.finished} className="w-[88px] bg-indigo-600 text-white hover:bg-indigo-600/90">
           {running ? <Pause /> : <Play />}
           {running ? 'Pause' : 'Train'}
         </Button>
@@ -654,14 +649,14 @@ export default function Perceptron({ className }: PerceptronProps) {
           <div className="w-full max-w-[340px] rounded-xl border border-border bg-card p-4 shadow-lg">
             {phase === 'intro' && (
               <>
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-primary">Live demo · real data</p>
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-300">Live demo · real data</p>
                 <h4 className="mt-1.5 text-base font-semibold leading-snug">Watch a perceptron learn to read handwriting</h4>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   Ten artificial neurons learn to tell 0–9 apart from {DATASET_MANIFEST.trainCount.toLocaleString()} real MNIST
                   digits, then get graded on {DATASET_MANIFEST.testCount.toLocaleString()} they have never seen. No server, no ML
                   library: it all runs in your browser.
                 </p>
-                <Button size="sm" className="mt-3 w-full" onClick={loadAndTrain}>
+                <Button size="sm" className="mt-3 w-full bg-indigo-600 text-white hover:bg-indigo-600/90" onClick={loadAndTrain}>
                   <Download />
                   Load MNIST &amp; train
                 </Button>

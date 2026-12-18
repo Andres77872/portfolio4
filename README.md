@@ -8,8 +8,9 @@ The site is **projects-first**: a compact intro, then the work, then personal de
 
 - **Work** — five featured projects as spotlight cards (one lead + a 2×2 grid) followed by an index of every other project, newest first. Filter by category, by technology stack (several = AND) or by free-text search.
 - **Project details** — a modal with the full write-up, facts (release date, status, license, access), languages and technologies, plus prev/next navigation (buttons or ←/→). Every project has a shareable link: `/?project=<slug>`. Filters are in the URL too (`?category=…&stack=…`).
-- **Playground** — four experiments that load only when scrolled into view, each linkable with `?experiment=<id>`:
-  - **Perceptron on MNIST** (`perceptron`) — ten neurons learn to read handwritten digits from real MNIST data, live in the browser, with weight maps, a learning curve, test errors and a drawing pad.
+- **Playground** — five experiments load on demand. Each has a link at `/?experiment=<id>#playground`.
+  - **Perceptron on MNIST** (`perceptron`) — train a linear classifier on handwritten digits, draw your own and inspect its weights and errors. Stress test pauses training to compare the original 2,000 test digits against shifted, noisy or partially hidden copies.
+  - **PCNN lab** (`pcnn`) — explore a pulse-coupled neural network using Ginkgo, Delta, Skylight or a local PNG, JPEG or WebP up to 12 MB. Run up to 10,000 steps, inspect a neuron and compare the same image with coupling switched off.
   - **Game of Life** (`game-of-life`) — Conway's automaton and other life-like rules on a wrap-around grid, with a pattern library.
   - **Neural Nexus** (`neural-nexus`) — a physics toy and scoring game on a neural-network graph.
   - **Matrix RPG** (`matrix-rpg`) — a CRT terminal mystery with an LLM-driven NPC.
@@ -19,6 +20,16 @@ The site is **projects-first**: a compact intro, then the work, then personal de
 All project content lives in `src/data/projects.json`; the intro stats, category counts, featured cards, toolbox and chatbot prompt are all derived from it. See [docs/data.md](docs/data.md) to add a project.
 
 [`public/llms.txt`](public/llms.txt) ([llmstxt.org](https://llmstxt.org/) format, served at `https://arizmendi.io/llms.txt`) describes Andres and every project for AI tools, and is written to be the assistant agent's system prompt. It is hand-written; `src/data/llmsTxt.test.ts` fails when it drifts from the data.
+
+## Exploring the PCNN
+
+Open `/?experiment=pcnn#playground`. The preview pauses at step 6. Choose **Compare** and **Binary pulses** to isolate the effect of coupling. Set β to zero and the two outputs should match. Select a pixel in either image, then use the arrow keys to move one pixel or Shift plus an arrow to move ten. **How it works** explains the equations.
+
+**Steps** offers 48, 300, 1,000 (default), 3,000 or 10,000 steps. Choose **3/s**, **30/s**, **300/s** or **Max**, just like the MNIST trainer. The network computes every step. Faster runs sample up to five previews per second to limit flashing. Pause for the exact current state. Drag the long slider to seek anywhere, then use the bars to inspect nearby steps. The neuron trace spans up to 48 steps and its pulse total covers the entire run up to the selected step.
+
+The simulation reuses recent maps and saves a checkpoint every 400 steps. Long jumps and playback share a time budget with the browser so you can pause, change an image or seek again during a calculation.
+
+The lab maps brightness to one neuron per pixel on a grid of up to 192 pixels per side. It preserves the aspect ratio and composites transparency over black. Files stay in the browser. All cells read the previous binary output simultaneously. The feed retains 20% of its previous value, with spatial feedback confined to the linking channel (`V_F = 0`, `V_L = 1`). The implementation follows the [PCNN equations in section 2.1](https://www.mdpi.com/2079-9292/11/20/3264). Trail colours are a display effect only.
 
 ## Getting Started
 

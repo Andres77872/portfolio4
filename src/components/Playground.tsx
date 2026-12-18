@@ -1,74 +1,10 @@
-import { Component, Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
-import type { ComponentType, ErrorInfo, KeyboardEvent, ReactNode } from 'react';
-import { BrainCircuit, Grid3x3, Network, SquareTerminal } from 'lucide-react';
-import { useSearchParam, writeSearchParams } from '@/hooks/useSearchParam';
+import { Component, Suspense, useEffect, useId, useRef, useState } from 'react';
+import type { ErrorInfo, KeyboardEvent, ReactNode } from 'react';
+import { useSearchParam } from '@/hooks/useSearchParam';
 import { cn } from '@/lib/utils';
 import Section from './common/Section';
+import { EXPERIMENT_PARAM, experiments, selectExperiment, type Experiment } from './experiments';
 import { TechChip } from './Projects/ProjectMeta';
-
-type GameComponent = ComponentType<{ className?: string }>;
-
-interface Experiment {
-  id: string;
-  name: string;
-  /** Short line shown on every tab. */
-  tagline: string;
-  /** Longer description shown for the selected experiment. */
-  summary: string;
-  hint: string;
-  stack: string[];
-  icon: ComponentType<{ className?: string }>;
-  component: GameComponent;
-}
-
-/** Query param holding the selected experiment, e.g. `?experiment=game-of-life#playground`. */
-const EXPERIMENT_PARAM = 'experiment';
-
-const experiments: Experiment[] = [
-  {
-    id: 'perceptron',
-    name: 'Perceptron on MNIST',
-    tagline: 'A neural network learning to read, live',
-    summary:
-      'Ten artificial neurons learn to recognise handwritten digits from real MNIST data, right in your browser. Watch the weights turn into digit templates, then draw your own.',
-    hint: 'Press Load MNIST & train, then open the Draw tab.',
-    stack: ['Machine learning', 'MNIST', 'TypeScript'],
-    icon: BrainCircuit,
-    component: lazy(() => import('@/games/perceptron/Perceptron')) as GameComponent,
-  },
-  {
-    id: 'game-of-life',
-    name: 'Game of Life',
-    tagline: 'Conway’s cellular automaton sandbox',
-    summary:
-      'Conway’s Game of Life on a wrap-around grid. Draw cells, stamp gliders, oscillators and guns, or switch to other life-like rules.',
-    hint: 'Click or drag on the grid to draw. Space pauses.',
-    stack: ['Cellular automata', 'Canvas 2D'],
-    icon: Grid3x3,
-    component: lazy(() => import('@/games/game-of-life/GameOfLife')) as GameComponent,
-  },
-  {
-    id: 'neural-nexus',
-    name: 'Neural Nexus',
-    tagline: 'A physics toy on a living network graph',
-    summary: 'A physics toy built on a living neural-network graph. Herd nodes into the green ring and chain combos.',
-    hint: 'Move your cursor over the canvas to start.',
-    stack: ['Canvas 2D', 'Physics', 'TypeScript'],
-    icon: Network,
-    component: lazy(() => import('@/games/neural-nexus/NeuralNexus')) as GameComponent,
-  },
-  {
-    id: 'matrix-rpg',
-    name: 'Matrix RPG',
-    tagline: 'A CRT terminal mystery with an AI NPC',
-    summary:
-      'A CRT terminal mystery. Explore a virtual filesystem, recover memory fragments and talk to an LLM-driven entity.',
-    hint: 'Click the terminal and type help.',
-    stack: ['Canvas 2D', 'LLM', 'Streaming'],
-    icon: SquareTerminal,
-    component: lazy(() => import('@/games/matrix-rpg/MatrixRPG')) as GameComponent,
-  },
-];
 
 class GameErrorBoundary extends Component<{ resetKey: string; children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -139,12 +75,12 @@ function ExperimentDetails({ experiment, className }: { experiment: Experiment; 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       <p className="text-sm leading-relaxed text-muted-foreground">{experiment.summary}</p>
-      <span className="flex flex-wrap items-center gap-1.5">
+      <span className="flex flex-wrap items-center gap-1.5 max-sm:hidden">
         {experiment.stack.map((item) => (
           <TechChip key={item} name={item} />
         ))}
       </span>
-      <span className="text-xs font-medium text-primary">{experiment.hint}</span>
+      <span className="text-xs font-medium text-indigo-600 dark:text-indigo-300">{experiment.hint}</span>
     </div>
   );
 }
@@ -158,15 +94,9 @@ export default function Playground() {
   const active = experiments[activeIndex];
   const ActiveGame = active.component;
 
-  const select = (index: number) => {
-    const experiment = experiments[index];
-    // The first experiment is the default, so it keeps the URL clean.
-    writeSearchParams({ [EXPERIMENT_PARAM]: index === 0 ? null : experiment.id });
-  };
-
   const selectAndFocus = (index: number) => {
     const next = (index + experiments.length) % experiments.length;
-    select(next);
+    selectExperiment(experiments[next].id);
     tabRefs.current[next]?.focus();
   };
 
@@ -189,10 +119,11 @@ export default function Playground() {
       id="playground"
       eyebrow="02 — Playground"
       title="Experiments running on this page"
-      description="Four small projects built into this portfolio, all running in your browser: a perceptron that learns from real MNIST digits, Conway’s Game of Life, a physics toy and a terminal mystery whose dialogue streams from an LLM."
+      description="Train a digit classifier, watch pulses spread through an image or play one of three games in your browser."
     >
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_576px] max-lg:gap-5">
-        <div className="flex flex-col gap-4">
+      <div className={cn('grid grid-cols-1 items-start gap-8 max-lg:gap-5',
+        active.fluid ? 'lg:grid-cols-[minmax(284px,2fr)_minmax(0,5fr)]' : 'lg:grid-cols-[minmax(0,1fr)_576px]')}>
+        <div className="flex min-w-0 flex-col gap-4">
           <div
             role="tablist"
             aria-label="Experiments"
@@ -213,20 +144,20 @@ export default function Playground() {
                   role="tab"
                   aria-selected={isActive}
                   aria-controls={`${baseId}-panel`}
-                  aria-labelledby={`${baseId}-name-${experiment.id}`}
+                  aria-label={experiment.name}
                   aria-describedby={`${baseId}-tagline-${experiment.id}`}
                   tabIndex={isActive ? 0 : -1}
-                  onClick={() => select(index)}
+                  onClick={() => selectExperiment(experiment.id)}
                   onKeyDown={handleTabKeyDown}
                   className={cn(
-                    'flex min-w-0 flex-col gap-4 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 max-lg:p-3',
+                    'flex min-w-0 flex-col gap-4 rounded-xl border px-4 py-3.5 text-left transition-colors duration-150 max-lg:p-2 max-lg:last:odd:col-span-2',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     isActive
                       ? 'border-primary/45 bg-primary/[0.06]'
                       : 'border-border bg-card/50 hover:border-foreground/20 hover:bg-card',
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-3 max-lg:gap-2.5">
+                  <span className="flex min-w-0 items-center gap-3 max-lg:gap-2">
                     <span
                       className={cn(
                         'flex size-9 shrink-0 items-center justify-center rounded-lg max-lg:size-8',
@@ -236,13 +167,10 @@ export default function Playground() {
                       <Icon className="size-4.5 max-lg:size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span
-                        id={`${baseId}-name-${experiment.id}`}
-                        className="block truncate text-base font-semibold text-foreground max-lg:line-clamp-2 max-lg:text-sm max-lg:leading-tight max-lg:whitespace-normal"
-                      >
+                      <span className="block truncate text-base font-semibold text-foreground max-lg:line-clamp-2 max-lg:text-sm max-lg:leading-tight max-lg:whitespace-normal">
                         {experiment.name}
                       </span>
-                      <span id={`${baseId}-tagline-${experiment.id}`} className="block truncate text-xs text-muted-foreground max-lg:hidden">
+                      <span id={`${baseId}-tagline-${experiment.id}`} className="block text-xs text-muted-foreground max-lg:hidden">
                         {experiment.tagline}
                       </span>
                     </span>
@@ -262,7 +190,9 @@ export default function Playground() {
           id={`${baseId}-panel`}
           role="tabpanel"
           aria-labelledby={`${baseId}-tab-${active.id}`}
-          className="relative mx-auto h-[450px] w-[576px] max-md:h-[600px] max-md:w-full max-md:max-w-[576px]"
+          className={cn('relative mx-auto', active.fluid
+            ? 'min-h-[450px] w-full min-w-0'
+            : 'h-[450px] w-[576px] max-md:h-[600px] max-md:w-full max-md:max-w-[576px]')}
         >
           {isNear ? (
             <GameErrorBoundary resetKey={active.id}>

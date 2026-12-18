@@ -64,7 +64,7 @@ const buildSite = (projects: readonly CatalogProject[], featuredCount: number): 
   return [
     '## SITE',
     `- #projects (Work): the ${featuredCount} featured projects, then a filterable index of all ${stats.total} (category, technology, text search). Every project has a detail view at ?project=slug.`,
-    '- #playground (Playground): four experiments that run in the browser: a perceptron that trains live on real MNIST handwritten digits (with a drawing pad to test it), Conway\'s Game of Life, the Neural Nexus physics toy and the Matrix RPG terminal mystery, whose NPC is driven by an LLM.',
+    '- #playground (Playground): train and stress-test a [perceptron on MNIST](?experiment=perceptron#playground), explore a pulse-coupled neural network in the [PCNN lab](?experiment=pcnn#playground) with three samples or a local image, or play Conway\'s Game of Life, Neural Nexus and Matrix RPG (LLM-driven NPC).',
     '- #about (About): bio, focus areas and toolbox. #contact is the contact card inside it.',
     `- Stats: ${stats.total} projects, ${stats.live} live demos, ${stats.openSource} open-source repos${since}.`,
     `- Site source code: ${SITE_REPO_URL}`,
